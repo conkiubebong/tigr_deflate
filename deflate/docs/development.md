@@ -6,6 +6,7 @@
 |---|---|
 | `deflate/__init__.tg` | RFC 1951 tables, the streaming `Inflater` engine, the one-shot decode functions |
 | `deflate/deflate_encoder.tg` | Match finders, Huffman length generation, block writer, `Deflater` |
+| `deflate_encoder.tg` | Re-exports the encoder under the `deflate_encoder` import name |
 
 The decoder looks up Huffman codes of up to 10 bits (literal and length) or 8 bits (distance) in a table and reads longer codes bit by bit. When a chunk ends inside a symbol or a block header, it rolls back and reads it again with the next chunk. A streaming `Inflater` keeps at most about 96 KiB of history between calls before trimming it to 32768 bytes.
 

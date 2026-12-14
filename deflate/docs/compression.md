@@ -2,6 +2,18 @@
 
 Everything on this page is imported from `deflate.deflate_encoder`. The output is a raw DEFLATE stream.
 
+## Import names
+
+`deflate_encoder` is a second name for the same module, kept because release v0.2.0 used it. `from deflate_encoder import ...` gives `Deflater`, `deflater`, `deflate_bytes`, `deflate_level` and the four `FLUSH_*` constants.
+
+```tigr
+from deflate import inflate_all
+from deflate_encoder import deflate_bytes
+
+assert inflate_all(deflate_bytes([5, 5, 5]), 3) == [5, 5, 5]
+print("ok")
+```
+
 ## Compress a whole buffer
 
 | Function | Meaning |

@@ -5,7 +5,7 @@ Every case asserts; the last line is printed only when all passed.
 """
 
 from deflate import Inflater, State, inflate, inflate_all, inflate_at, inflate_at_window, inflate_bytes, inflate_into, inflate_source, inflater
-from deflate.deflate_encoder import Deflater, deflate_bytes, deflate_level, deflater
+from deflate_encoder import Deflater, deflate_bytes, deflate_level, deflater
 from hexcodec import hex_to_bytes
 
 # Real zlib-produced raw streams (System.IO.Compression / zlib) and their plaintext.

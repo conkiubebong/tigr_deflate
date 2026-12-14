@@ -25,14 +25,13 @@ print("ok", len(packed))
 
 The second argument of `inflate_all` is the largest output you accept. Set it whenever the input is not trusted.
 
-Release v0.2.0 uses a different import name for the encoder; see [Troubleshooting](deflate/docs/troubleshooting.md#release-v020).
-
 ## Imports
 
 | Import | Contents | Documentation |
 |---|---|---|
 | `deflate` | One-shot and streaming decompression | [Decompression](deflate/docs/decompression.md) |
 | `deflate.deflate_encoder` | One-shot and streaming compression | [Compression](deflate/docs/compression.md) |
+| `deflate_encoder` | The same names, for code written against release v0.2.0 | [Compression](deflate/docs/compression.md#import-names) |
 
 All pages: [documentation index](deflate/docs/README.md).
 

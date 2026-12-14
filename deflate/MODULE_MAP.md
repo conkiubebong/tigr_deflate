@@ -2,7 +2,7 @@
 
 ## Capabilities
 
-Install `tigr-deflate` with `daomai install tigr-deflate`. Import `deflate` (`deflate/__init__.tg`) is the decoder, import `deflate.deflate_encoder` (`deflate/deflate_encoder.tg`) the encoder. User documentation is in [`docs/`](docs/README.md). `deflate/__init__.tg` imports `hexcodec` from `tigr-bytesutil` for the legacy hexadecimal API. `deflate/deflate_encoder.tg` imports the RFC tables from `deflate`.
+Install `tigr-deflate` with `daomai install tigr-deflate`. Import `deflate` (`deflate/__init__.tg`) is the decoder, import `deflate.deflate_encoder` (`deflate/deflate_encoder.tg`) the encoder; the root `deflate_encoder.tg` re-exports it as `deflate_encoder`, the name used by release v0.2.0. User documentation is in [`docs/`](docs/README.md). `deflate/__init__.tg` imports `hexcodec` from `tigr-bytesutil` for the legacy hexadecimal API. `deflate/deflate_encoder.tg` imports the RFC tables from `deflate`.
 
 | Capability | API | Verified targets |
 | --- | --- | --- |

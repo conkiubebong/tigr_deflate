@@ -28,7 +28,7 @@ The decoder returns output as soon as it has it, but the encoder buffers until a
 
 ## Release v0.2.0
 
-The v0.2.0 release has the encoder as a separate top-level file, so there it is imported as `from deflate_encoder import ...`. The current source has it inside the package: `from deflate.deflate_encoder import ...`. `inflate_into` is also newer than v0.2.0.
+In the v0.2.0 release the encoder is imported only as `from deflate_encoder import ...`. The current source accepts that name and [`deflate.deflate_encoder`](compression.md#import-names). `inflate_into` is newer than v0.2.0.
 
 ## Supported targets
 
