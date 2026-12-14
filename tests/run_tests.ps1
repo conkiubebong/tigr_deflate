@@ -1,4 +1,4 @@
-﻿# Run the tigr-deflate tests from a clean checkout.
+# Run the tigr-deflate tests from a clean checkout.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1 [-Daomai PATH] [-Differential] [-Rust]
 #
@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force $work | Out-Null
 $paths = @('--path', $root)
 foreach ($sibling in 'tigr-bytesutil') {
     $dir = Join-Path (Split-Path $root -Parent) $sibling
-    if (Test-Path $dir) { $paths += @('--path', $dir, '--path', (Join-Path $dir 'bytes_utils\exports')) }
+    if (Test-Path $dir) { $paths += @('--path', $dir) }
 }
 $exe = if ($IsLinux) { '' } else { '.exe' }
 function Build-Run([string]$Source, [string[]]$Arguments = @()) {

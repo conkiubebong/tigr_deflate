@@ -1,10 +1,10 @@
-﻿"""Throughput benchmark: bench FILE LEVEL ROUNDS. Prints MB/s and ratio for compress and decompress."""
+"""Throughput benchmark: bench FILE LEVEL ROUNDS. Prints MB/s and ratio for compress and decompress."""
 
 import fs
 import sys
 import time
 from deflate import inflate_all
-from deflate_encoder import deflate_level
+from deflate.deflate_encoder import deflate_level
 
 
 def main(args: list[str]) -> None:

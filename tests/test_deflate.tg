@@ -1,11 +1,11 @@
 """tigr-deflate regression tests: decoder, streaming, limits, encoder, flush modes.
 
-Run: daomai run tests/test_deflate.tg --path . --path ../tigr-bytesutil --path ../tigr-bytesutil/bytes_utils/exports
+Run: daomai run tests/test_deflate.tg --path . --path ../tigr-bytesutil
 Every case asserts; the last line is printed only when all passed.
 """
 
 from deflate import Inflater, State, inflate, inflate_all, inflate_at, inflate_at_window, inflate_bytes, inflate_into, inflate_source, inflater
-from deflate_encoder import Deflater, deflate_bytes, deflate_level, deflater
+from deflate.deflate_encoder import Deflater, deflate_bytes, deflate_level, deflater
 from hexcodec import hex_to_bytes
 
 # Real zlib-produced raw streams (System.IO.Compression / zlib) and their plaintext.

@@ -2,7 +2,7 @@
 
 ## Capabilities
 
-Install `tigr-deflate` with `daomai install tigr-deflate`. Import `deflate` (`deflate.tg`) is the decoder, import `deflate_encoder` (`deflate_encoder.tg`) the encoder. `deflate.tg` imports `hexcodec` from `tigr-bytesutil` for the legacy hexadecimal API. `deflate_encoder.tg` imports the RFC tables from `deflate`.
+Install `tigr-deflate` with `daomai install tigr-deflate`. Import `deflate` (`deflate/__init__.tg`) is the decoder, import `deflate.deflate_encoder` (`deflate/deflate_encoder.tg`) the encoder. User documentation is in [`docs/`](docs/README.md). `deflate/__init__.tg` imports `hexcodec` from `tigr-bytesutil` for the legacy hexadecimal API. `deflate/deflate_encoder.tg` imports the RFC tables from `deflate`.
 
 | Capability | API | Verified targets |
 | --- | --- | --- |
@@ -15,12 +15,12 @@ Install `tigr-deflate` with `daomai install tigr-deflate`. Import `deflate` (`de
 
 ## Source ownership
 
-- `deflate.tg`: tables, legacy puff-style decoder, `Inflater` engine, one-shot API.
+- `__init__.tg`: tables, legacy puff-style decoder, `Inflater` engine, one-shot API.
 - `deflate_encoder.tg`: match finders (stored, greedy, lazy), Huffman length generation, block writer, `Deflater`.
 
 ## Dependencies
 
-- `deflate.tg` -> `hexcodec` (`tigr-bytesutil`)
+- `__init__.tg` -> `hexcodec` (`tigr-bytesutil`)
 - `deflate_encoder.tg` -> `deflate` (same distribution)
 
 Consumers in the ecosystem: `tigr-compression` (`deflate`, `deflate_encoder`), `tigr-zip` (`State`, `inflate_bytes`), `tigr-image` (`State`, `inflate_bytes`, `deflate_bytes`), and `DaoMaiViewPhone-Tigr` (`core/update/dmv_zipfile.tg`, `core/ops/bundle.tg` through tigr-zip).

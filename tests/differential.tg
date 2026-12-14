@@ -1,4 +1,4 @@
-﻿"""Differential driver for tigr-deflate against Go and Rust zlib.
+"""Differential driver for tigr-deflate against Go and Rust zlib.
 
   decode CORPUS REF     inflate every REF/NAME.Ln.raw made by the reference and compare with CORPUS/NAME.bin
   encode CORPUS OUT     compress every corpus file at levels 0-9 into OUT/NAME.Ln.raw for the reference to check
@@ -8,7 +8,7 @@ import fs
 import sys
 import time
 from deflate import inflate_all
-from deflate_encoder import deflate_level
+from deflate.deflate_encoder import deflate_level
 
 
 def names(corpus: str) -> list[str]:
