@@ -8,7 +8,7 @@
 | `deflate/deflate_encoder.tg` | Match finders, Huffman length generation, block writer, `Deflater` |
 | `deflate_encoder.tg` | Re-exports the encoder under the `deflate_encoder` import name |
 
-The decoder looks up Huffman codes of up to 10 bits (literal and length) or 8 bits (distance) in a table and reads longer codes bit by bit. When a chunk ends inside a symbol or a block header, it rolls back and reads it again with the next chunk. A streaming `Inflater` keeps at most about 96 KiB of history between calls before trimming it to 32768 bytes.
+The decoder looks up Huffman codes of up to 10 bits (literal and length) or 8 bits (distance) in a table and reads longer codes bit by bit. Each block also gets a second table that packs a base length and its extra-bit count (or two literals that fit in 10 bits) into one entry. A tight loop decodes with that table while at least 8 input bytes and 270 output bytes of room remain, and the general loop handles everything else (block ends, long codes, buffer edges, errors). The history list grows in large steps from an estimate based on the input size and never past the output limit. When a chunk ends inside a symbol or a block header, it rolls back and reads it again with the next chunk. A streaming `Inflater` keeps at most about 96 KiB of history between calls before trimming it to 32768 bytes.
 
 `deflate/__init__.tg` imports `hexcodec` from [tigr_bytesutil](https://github.com/conkiubebong/tigr_bytesutil) for the hex string API.
 
