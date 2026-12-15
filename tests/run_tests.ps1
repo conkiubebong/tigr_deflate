@@ -1,8 +1,8 @@
-# Run the tigr-deflate tests from a clean checkout.
+# Run the tigr_deflate tests from a clean checkout.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1 [-Daomai PATH] [-Differential] [-Rust]
 #
-# Needs a sibling checkout of tigr-bytesutil (or installed modules on the DaoMai path).
+# Needs a sibling checkout of tigr_bytesutil (or installed modules on the DaoMai path).
 # -Differential also builds the Go reference (go on PATH) and compares both directions on a 35-file corpus
 # at levels 0-9. -Rust adds the Rust reference over the C zlib library (cargo on PATH, a C compiler for libz-sys).
 param([string]$Daomai = $(if ($env:DAOMAI) { $env:DAOMAI } else { 'daomai' }), [switch]$Differential, [switch]$Rust)
@@ -11,7 +11,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $work = Join-Path ([IO.Path]::GetTempPath()) 'tigr-deflate-tests'
 New-Item -ItemType Directory -Force $work | Out-Null
 $paths = @('--path', $root)
-foreach ($sibling in 'tigr-bytesutil') {
+foreach ($sibling in 'tigr_bytesutil') {
     $dir = Join-Path (Split-Path $root -Parent) $sibling
     if (Test-Path $dir) { $paths += @('--path', $dir) }
 }
@@ -48,4 +48,4 @@ if ($Differential -or $Rust) {
         if ($LASTEXITCODE -ne 0) { throw 'zlib could not decode Tigr output' }
     }
 }
-'all tigr-deflate tests passed'
+'all tigr_deflate tests passed'

@@ -10,7 +10,7 @@
 
 The decoder looks up Huffman codes of up to 10 bits (literal and length) or 8 bits (distance) in a table and reads longer codes bit by bit. When a chunk ends inside a symbol or a block header, it rolls back and reads it again with the next chunk. A streaming `Inflater` keeps at most about 96 KiB of history between calls before trimming it to 32768 bytes.
 
-`deflate/__init__.tg` imports `hexcodec` from [tigr-bytesutil](https://github.com/conkiubebong/tigr-bytesutil) for the hex string API.
+`deflate/__init__.tg` imports `hexcodec` from [tigr_bytesutil](https://github.com/conkiubebong/tigr_bytesutil) for the hex string API.
 
 ## Other names in `deflate`
 
@@ -22,7 +22,7 @@ These are visible to importers but are not needed to use the module.
 
 ## Tests
 
-The tests need a checkout of `tigr-bytesutil` next to this repository.
+The tests need a checkout of `tigr_bytesutil` next to this repository.
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1

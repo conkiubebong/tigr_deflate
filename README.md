@@ -1,14 +1,14 @@
-# tigr-deflate
+# tigr_deflate
 
-Raw DEFLATE (RFC 1951) decompression and compression written in Tigr. It has a streaming decoder with output limits and an encoder with zlib-style levels 0 to 9 and dynamic Huffman blocks. Raw streams only: no zlib or gzip headers, no checksums (see [tigr-compression](https://github.com/conkiubebong/tigr-compression) for those).
+Raw DEFLATE (RFC 1951) decompression and compression written in Tigr. It has a streaming decoder with output limits and an encoder with zlib-style levels 0 to 9 and dynamic Huffman blocks. Raw streams only: no zlib or gzip headers, no checksums (see [tigr_compression](https://github.com/conkiubebong/tigr_compression) for those).
 
 ## Install
 
 ```
-daomai install tigr-deflate
+daomai install tigr_deflate
 ```
 
-It depends on [tigr-bytesutil](https://github.com/conkiubebong/tigr-bytesutil). Verified targets: windows-x64 and linux-x64.
+It depends on [tigr_bytesutil](https://github.com/conkiubebong/tigr_bytesutil). Verified targets: windows-x64 and linux-x64.
 
 ## Quick start
 

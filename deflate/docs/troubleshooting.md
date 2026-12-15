@@ -6,21 +6,21 @@ All errors are `ValueError`.
 
 | Message | Cause |
 |---|---|
-| `tigr-deflate: corrupt or truncated DEFLATE stream` | Bad input, input that ends before the final block, a distance beyond the window, or a wrong output size in `inflate_into` |
-| `tigr-deflate: output limit exceeded` | The output would be larger than `max_output` (or than the buffer of `inflate_into`) |
-| `tigr-deflate: expansion ratio limit exceeded` | `max_ratio` of an `Inflater` was exceeded |
-| `tigr-deflate: invalid input offset or decode limits` | Bad `start`, limit or window in the offset functions |
-| `tigr-deflate: invalid input range or window` | Bad range or window in `inflate_into` |
-| `tigr-deflate: invalid output limit` | Negative limit passed to `inflater` |
-| `tigr-deflate: dictionary must be set before ...` | `set_dictionary` was called too late |
-| `tigr-deflate: compression level must be -1 or 0 to 9` | Bad level |
-| `tigr-deflate: invalid flush mode` | `flush` got a value other than 2, 3 or 4 |
-| `tigr-deflate: stream already finished` | The encoder was used after it ended |
+| `tigr_deflate: corrupt or truncated DEFLATE stream` | Bad input, input that ends before the final block, a distance beyond the window, or a wrong output size in `inflate_into` |
+| `tigr_deflate: output limit exceeded` | The output would be larger than `max_output` (or than the buffer of `inflate_into`) |
+| `tigr_deflate: expansion ratio limit exceeded` | `max_ratio` of an `Inflater` was exceeded |
+| `tigr_deflate: invalid input offset or decode limits` | Bad `start`, limit or window in the offset functions |
+| `tigr_deflate: invalid input range or window` | Bad range or window in `inflate_into` |
+| `tigr_deflate: invalid output limit` | Negative limit passed to `inflater` |
+| `tigr_deflate: dictionary must be set before ...` | `set_dictionary` was called too late |
+| `tigr_deflate: compression level must be -1 or 0 to 9` | Bad level |
+| `tigr_deflate: invalid flush mode` | `flush` got a value other than 2, 3 or 4 |
+| `tigr_deflate: stream already finished` | The encoder was used after it ended |
 | `DEFLATE input item is not a byte` | Encoder input outside 0 to 255 |
 
 ## The data starts with `78 9c` or `1f 8b`
 
-That is a zlib or gzip stream. This module reads raw DEFLATE only. Use [tigr-compression](https://github.com/conkiubebong/tigr-compression) for those formats.
+That is a zlib or gzip stream. This module reads raw DEFLATE only. Use [tigr_compression](https://github.com/conkiubebong/tigr_compression) for those formats.
 
 ## `feed` returns nothing
 

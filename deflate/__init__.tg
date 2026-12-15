@@ -1197,7 +1197,11 @@ def _inflate_run(st: Inflater, buf: list[int], start: int, end: int, hist: list[
 
 def _inflate_run_list(st: Inflater, buf: list[int], start: int, hist: list[int]) -> int:
     unused: bytearray = bytearray(0)
-    return _inflate_run(st, buf, start, len(buf), hist, unused, False)
+    # The Linux back end rejects this function when a caller holds a try block, unless it has one too.
+    try:
+        return _inflate_run(st, buf, start, len(buf), hist, unused, False)
+    except ValueError:
+        raise
 
 
 # ---------------------------------------------------------------------
