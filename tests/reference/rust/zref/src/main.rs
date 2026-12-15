@@ -1,4 +1,4 @@
-// Rust reference for tigr-deflate / tigr-compression: flate2 over the C zlib library.
+// Rust reference for tigr_deflate / tigr_compression: flate2 over the C zlib library.
 //
 //   zref ref CORPUS REF            compress every corpus file at levels 0-9 (raw, zlib, gz)
 //   zref check CORPUS OURS [REF]   decode Tigr-produced files and compare with the corpus

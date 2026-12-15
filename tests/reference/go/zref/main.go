@@ -1,6 +1,6 @@
 // zref generates the differential-test corpus and acts as the Go reference
-// (compress/flate, compress/zlib, compress/gzip) for tigr-deflate and
-// tigr-compression.
+// (compress/flate, compress/zlib, compress/gzip) for tigr_deflate and
+// tigr_compression.
 //
 //	zref corpus DIR [REALFILE]    write DIR/NAME.bin files and DIR/manifest.txt
 //	zref ref DIR REF              compress every corpus file with Go at levels 0-9

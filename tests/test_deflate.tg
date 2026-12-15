@@ -1,6 +1,6 @@
-"""tigr-deflate regression tests: decoder, streaming, limits, encoder, flush modes.
+"""tigr_deflate regression tests: decoder, streaming, limits, encoder, flush modes.
 
-Run: daomai run tests/test_deflate.tg --path . --path ../tigr-bytesutil
+Run: daomai run tests/test_deflate.tg --path . --path ../tigr_bytesutil
 Every case asserts; the last line is printed only when all passed.
 """
 
@@ -291,4 +291,4 @@ test_roundtrip()
 test_streaming_encoder()
 test_unused_and_totals()
 test_mutation_safety()
-print("PASS tigr-deflate")
+print("PASS tigr_deflate")
