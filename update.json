@@ -4,8 +4,16 @@
   "summary": "Raw DEFLATE (RFC 1951): streaming decoder with decompression-bomb limits and an encoder with zlib levels 0-9.",
   "domain": "compression",
   "use_when": "Inflate or deflate raw streams, as in PNG or ZIP; for gzip or zlib wrappers use tigr_compression.",
-  "keywords": ["deflate", "inflate", "rfc 1951", "huffman", "zip", "decompress", "compress"],
-  "latest": "v0.3.0",
+  "keywords": [
+    "deflate",
+    "inflate",
+    "rfc 1951",
+    "huffman",
+    "zip",
+    "decompress",
+    "compress"
+  ],
+  "latest": "v0.4.0",
   "versions": {
     "v0.1.5": {
       "url": "https://github.com/conkiubebong/tigr-deflate/releases/download/v0.1.5/tigr-deflate-v0.1.5.zip",
@@ -29,6 +37,14 @@
       "date": "2026-12-15",
       "dependencies": {
         "tigr_bytesutil": "v0.2.0"
+      }
+    },
+    "v0.4.0": {
+      "url": "https://github.com/conkiubebong/tigr_deflate/releases/download/v0.4.0/tigr_deflate-v0.4.0.zip",
+      "sha256": "3931dd3f101ab43e7fad4a699bcda1ab42070fad274e72874f6f49e2119958ab",
+      "date": "2026-12-15",
+      "dependencies": {
+        "tigr_bytesutil": "v0.2.1"
       }
     }
   },
