@@ -588,6 +588,45 @@ def _build_table(lens: list[int], offset: int, n: int, bits: int, allow_incomple
         i += 1
     return 0
 
+_FL: list[int] = _zeroes(1024)
+_FD: list[int] = _zeroes(256)
+
+def _fast_lit(src: list[int]) -> None:
+    """Fast literal/length table: (payload << 8) | (extra bits << 4) | bits consumed.
+
+    Payload: a literal 0..255, 256 for end of block or 257 when the walk must decide,
+    512 + base length, or 65536 + first + second * 256 for two literals in one lookup.
+    """
+    for i in range(1024):
+        e: int = src[i]
+        if e == 0:
+            _FL[i] = 257 << 8
+        else:
+            sym: int = e >> 4
+            ln: int = e & 15
+            if sym < 256:
+                v: int = (sym << 8) | ln
+                if ln < 10:
+                    e2: int = src[i >> ln]
+                    if e2 != 0 and (e2 >> 4) < 256 and (e2 & 15) <= 10 - ln:
+                        v = ((65536 | sym | ((e2 >> 4) << 8)) << 8) | (ln + (e2 & 15))
+                _FL[i] = v
+            elif sym == 256:
+                _FL[i] = (256 << 8) | ln
+            elif sym <= 285:
+                _FL[i] = ((512 + LEN_BASE[sym - 257]) << 8) | (LEN_EXTRA[sym - 257] << 4) | ln
+            else:
+                _FL[i] = 257 << 8
+
+def _fast_dist(src: list[int]) -> None:
+    """Fast distance table: (base << 8) | (extra bits << 4) | bits consumed; no entry is 1 << 28."""
+    for i in range(256):
+        e: int = src[i]
+        if e == 0 or (e >> 4) >= 30:
+            _FD[i] = 1 << 28
+        else:
+            _FD[i] = (DIST_BASE[e >> 4] << 8) | (DIST_EXTRA[e >> 4] << 4) | (e & 15)
+
 class Inflater:
     max_output: int
     max_distance: int
@@ -616,6 +655,8 @@ class Inflater:
     dist_symbol: list[int]
     cl_count: list[int]
     cl_symbol: list[int]
+    lit_fast: list[int]
+    dist_fast: list[int]
 
     def __init__(self):
         self.max_output = 9223372036854775807
@@ -645,6 +686,8 @@ class Inflater:
         self.dist_symbol = []
         self.cl_count = []
         self.cl_symbol = []
+        self.lit_fast = []
+        self.dist_fast = []
 
     def feed(self, data: list[int]) -> list[int]:
         """Consume a chunk of the stream and return the output it completes.
@@ -846,11 +889,15 @@ def _dynamic_header(st: Inflater, buf: list[int], end: int) -> int:
     st.lit_tab = _TAB[:]
     st.lit_count = _CNT[:]
     st.lit_symbol = _SYM[:]
+    _fast_lit(_TAB)
+    st.lit_fast = _FL[:]
     if _build_table(_LENS, nlen, ndist, 8, 1) != 0:
         return 2
     st.dist_tab = _TAB[:]
     st.dist_count = _CNT[:]
     st.dist_symbol = _SYM[:]
+    _fast_dist(_TAB)
+    st.dist_fast = _FD[:]
     return 0
 
 def _fixed_tables(st: Inflater) -> None:
@@ -860,6 +907,8 @@ def _fixed_tables(st: Inflater) -> None:
     st.dist_tab = FAST_DIST_TAB[:]
     st.dist_count = FAST_DIST_CNT[:]
     st.dist_symbol = FAST_DIST_SYM[:]
+    st.lit_fast = FIXED_LF[:]
+    st.dist_fast = FIXED_DF[:]
 
 _ok1: int = _build_table(FIXED_LIT_LENS, 0, 288, 10, 0)
 FAST_LIT_TAB: list[int] = _TAB[:]
@@ -869,6 +918,10 @@ _ok2: int = _build_table(FIXED_DIST_LENS, 0, 30, 8, 1)
 FAST_DIST_TAB: list[int] = _TAB[:]
 FAST_DIST_CNT: list[int] = _CNT[:]
 FAST_DIST_SYM: list[int] = _SYM[:]
+_fast_lit(FAST_LIT_TAB)
+FIXED_LF: list[int] = _FL[:]
+_fast_dist(FAST_DIST_TAB)
+FIXED_DF: list[int] = _FD[:]
 
 def _inflate_run(st: Inflater, buf: list[int], start: int, end: int, hist: list[int], packed: bytearray, fixed: bool) -> int:
     """Decode buf[start:end] and return the first unconsumed index.
@@ -890,7 +943,8 @@ def _inflate_run(st: Inflater, buf: list[int], start: int, end: int, hist: list[
     scnt: int = bitcnt
     stop: int = 0
     hcap: int = len(hist)
-    grow: int = 2048
+    pcap: int = len(packed)
+    grow: int = (end - start) * 3 + 4096
     while stop == 0:
         if status == 0:
             spos = pos
@@ -1001,15 +1055,192 @@ def _inflate_run(st: Inflater, buf: list[int], start: int, end: int, hist: list[
             dist_tab: list[int] = st.dist_tab
             dist_count: list[int] = st.dist_count
             dist_symbol: list[int] = st.dist_symbol
+            lf_tab: list[int] = st.lit_fast
+            df_tab: list[int] = st.dist_fast
             while True:
+                if not fixed and hn + 260 > hcap:
+                    ncap: int = hcap + grow
+                    if ncap - 520 > hlimit:
+                        ncap = hlimit + 520
+                    hist.resize(ncap)
+                    hcap = len(hist)
+                    grow = hcap
+                    if grow > 8388608:
+                        grow = 8388608
+                if fixed:
+                    fend: int = end - 8
+                    hs: int = hcap
+                    if fixed:
+                        hs = pcap
+                    if hlimit < hs:
+                        hs = hlimit
+                    hs -= 258
+                    while pos <= fend and hn <= hs:
+                        if bitcnt < 32:
+                            bitbuf |= ((buf[pos] & 255) | ((buf[pos + 1] & 255) << 8) | ((buf[pos + 2] & 255) << 16) | ((buf[pos + 3] & 255) << 24)) << bitcnt
+                            pos += 4
+                            bitcnt += 32
+                        fe: int = lf_tab[bitbuf & 1023]
+                        fv: int = fe >> 8
+                        fln: int = fe & 15
+                        if fv < 256:
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            packed[hn] = u8(fv)
+                            hn += 1
+                        elif fv >= 65536:
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            packed[hn] = u8(fv & 255)
+                            packed[hn + 1] = u8((fv >> 8) & 255)
+                            hn += 2
+                        elif fv >= 512:
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            fxb: int = (fe >> 4) & 15
+                            fmlen: int = fv - 512 + (bitbuf & ((1 << fxb) - 1))
+                            bitbuf >>= fxb
+                            bitcnt -= fxb
+                            if bitcnt < 32:
+                                bitbuf |= ((buf[pos] & 255) | ((buf[pos + 1] & 255) << 8) | ((buf[pos + 2] & 255) << 16) | ((buf[pos + 3] & 255) << 24)) << bitcnt
+                                pos += 4
+                                bitcnt += 32
+                            fde: int = df_tab[bitbuf & 255]
+                            fln = fde & 15
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            fxb = (fde >> 4) & 15
+                            fdist: int = (fde >> 8) + (bitbuf & ((1 << fxb) - 1))
+                            bitbuf >>= fxb
+                            bitcnt -= fxb
+                            if fdist > hn or fdist > maxd:
+                                if fln == 0:
+                                    fcode: int = 0
+                                    ffirst: int = 0
+                                    findex: int = 0
+                                    fl: int = 1
+                                    while fl <= 15:
+                                        fcode |= (bitbuf >> (fl - 1)) & 1
+                                        fcnt: int = dist_count[fl]
+                                        if fcode - fcnt < ffirst:
+                                            fds: int = dist_symbol[findex + (fcode - ffirst)]
+                                            if fds < 30:
+                                                bitbuf >>= fl
+                                                bitcnt -= fl
+                                                fxb = DIST_EXTRA[fds]
+                                                fdist = DIST_BASE[fds] + (bitbuf & ((1 << fxb) - 1))
+                                                bitbuf >>= fxb
+                                                bitcnt -= fxb
+                                            break
+                                        findex += fcnt
+                                        ffirst = (ffirst + fcnt) << 1
+                                        fcode <<= 1
+                                        fl += 1
+                                if fdist > hn or fdist > maxd:
+                                    st.err = 1
+                                    status = 4
+                                    stop = 1
+                                    break
+                            fsrc: int = hn - fdist
+                            for fj in range(fmlen):
+                                packed[hn + fj] = packed[fsrc + fj]
+                            hn += fmlen
+                        else:
+                            break
+                else:
+                    fend: int = end - 8
+                    hs: int = hcap
+                    if fixed:
+                        hs = pcap
+                    if hlimit < hs:
+                        hs = hlimit
+                    hs -= 258
+                    while pos <= fend and hn <= hs:
+                        if bitcnt < 32:
+                            bitbuf |= ((buf[pos] & 255) | ((buf[pos + 1] & 255) << 8) | ((buf[pos + 2] & 255) << 16) | ((buf[pos + 3] & 255) << 24)) << bitcnt
+                            pos += 4
+                            bitcnt += 32
+                        fe: int = lf_tab[bitbuf & 1023]
+                        fv: int = fe >> 8
+                        fln: int = fe & 15
+                        if fv < 256:
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            hist[hn] = fv
+                            hn += 1
+                        elif fv >= 65536:
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            hist[hn] = fv & 255
+                            hist[hn + 1] = (fv >> 8) & 255
+                            hn += 2
+                        elif fv >= 512:
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            fxb: int = (fe >> 4) & 15
+                            fmlen: int = fv - 512 + (bitbuf & ((1 << fxb) - 1))
+                            bitbuf >>= fxb
+                            bitcnt -= fxb
+                            if bitcnt < 32:
+                                bitbuf |= ((buf[pos] & 255) | ((buf[pos + 1] & 255) << 8) | ((buf[pos + 2] & 255) << 16) | ((buf[pos + 3] & 255) << 24)) << bitcnt
+                                pos += 4
+                                bitcnt += 32
+                            fde: int = df_tab[bitbuf & 255]
+                            fln = fde & 15
+                            bitbuf >>= fln
+                            bitcnt -= fln
+                            fxb = (fde >> 4) & 15
+                            fdist: int = (fde >> 8) + (bitbuf & ((1 << fxb) - 1))
+                            bitbuf >>= fxb
+                            bitcnt -= fxb
+                            if fdist > hn or fdist > maxd:
+                                if fln == 0:
+                                    fcode: int = 0
+                                    ffirst: int = 0
+                                    findex: int = 0
+                                    fl: int = 1
+                                    while fl <= 15:
+                                        fcode |= (bitbuf >> (fl - 1)) & 1
+                                        fcnt: int = dist_count[fl]
+                                        if fcode - fcnt < ffirst:
+                                            fds: int = dist_symbol[findex + (fcode - ffirst)]
+                                            if fds < 30:
+                                                bitbuf >>= fl
+                                                bitcnt -= fl
+                                                fxb = DIST_EXTRA[fds]
+                                                fdist = DIST_BASE[fds] + (bitbuf & ((1 << fxb) - 1))
+                                                bitbuf >>= fxb
+                                                bitcnt -= fxb
+                                            break
+                                        findex += fcnt
+                                        ffirst = (ffirst + fcnt) << 1
+                                        fcode <<= 1
+                                        fl += 1
+                                if fdist > hn or fdist > maxd:
+                                    st.err = 1
+                                    status = 4
+                                    stop = 1
+                                    break
+                            fsrc: int = hn - fdist
+                            for fj in range(fmlen):
+                                hist[hn + fj] = hist[fsrc + fj]
+                            hn += fmlen
+                        else:
+                            break
+                if stop != 0:
+                    break
+                if not fixed and hn + 260 > hcap:
+                    ncap2: int = hcap + grow
+                    if ncap2 - 520 > hlimit:
+                        ncap2 = hlimit + 520
+                    hist.resize(ncap2)
+                    hcap = len(hist)
+                    grow = hcap
+                    if grow > 8388608:
+                        grow = 8388608
                 spos = pos
                 sbuf = bitbuf
                 scnt = bitcnt
-                if not fixed and hn + 260 > hcap:
-                    hist.resize(hcap + grow)
-                    hcap = len(hist)
-                    if grow < 4194304:
-                        grow = grow * 2
                 if bitcnt < 32:
                     if pos + 4 <= end:
                         bitbuf |= ((buf[pos] & 255) | ((buf[pos + 1] & 255) << 8) | ((buf[pos + 2] & 255) << 16) | ((buf[pos + 3] & 255) << 24)) << bitcnt
@@ -1167,10 +1398,8 @@ def _inflate_run(st: Inflater, buf: list[int], start: int, end: int, hist: list[
                         for j in range(mlen):
                             packed[hn + j] = packed[src + j]
                     else:
-                        k2: int = 0
-                        while k2 < mlen:
-                            hist[hn + k2] = hist[src + k2]
-                            k2 += 1
+                        for j in range(mlen):
+                            hist[hn + j] = hist[src + j]
                     hn += mlen
         else:
             stop = 1
