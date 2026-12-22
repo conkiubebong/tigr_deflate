@@ -13,7 +13,7 @@
     "decompress",
     "compress"
   ],
-  "latest": "v0.4.0",
+  "latest": "v0.4.1",
   "versions": {
     "v0.1.5": {
       "url": "https://github.com/conkiubebong/tigr-deflate/releases/download/v0.1.5/tigr-deflate-v0.1.5.zip",
@@ -46,10 +46,19 @@
       "dependencies": {
         "tigr_bytesutil": "v0.2.1"
       }
+    },
+    "v0.4.1": {
+      "url": "https://github.com/conkiubebong/tigr_deflate/releases/download/v0.4.1/tigr_deflate-v0.4.1.zip",
+      "sha256": "3931dd3f101ab43e7fad4a699bcda1ab42070fad274e72874f6f49e2119958ab",
+      "date": "2026-12-22",
+      "dependencies": {
+        "tigr_bytesutil": "v0.2.1"
+      }
     }
   },
   "imports": [
-    "deflate"
+    "deflate",
+    "deflate_encoder"
   ],
   "verified_targets": [
     "windows-x64"
